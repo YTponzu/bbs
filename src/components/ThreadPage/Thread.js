@@ -6,19 +6,27 @@ import TwoDivisionsLayout from "./TwoDivisionsLayout";
 import PostsSide from "./PostsSide";
 import PostFormSide from "./PostFormSide";
 
+const isValidId = (id) => /^[a-zA-Z0-9_-]+$/.test(id);
+
 const Thread = () => {
   const [title, setTitle] = useState("");
   const [posts, setPosts] = useState({});
   const { id } = useParams();
 
   useEffect(() => {
-    fetch(`https://railway.bulletinboard.techtrain.dev/threads/${id}/posts`)
-      .then(response => response.json())
-      .then(data => setPosts(data));
+    if (!isValidId(id)) return;
+    fetch(`https://railway.bulletinboard.techtrain.dev/threads/${encodeURIComponent(id)}/posts`)
+      .then(response => {
+        if (!response.ok) throw new Error("Failed to load posts");
+        return response.json();
+      })
+      .then(data => setPosts(data))
+      .catch(error => console.error(error));
   }, [id]);
 
   useEffect(() => {
-    getThreadNameById(id).then((name) => setTitle(name));
+    if (!isValidId(id)) return;
+    getThreadNameById(id).then((name) => setTitle(name)).catch(error => console.error(error));
   }, [id]);
   
   return (

@@ -14,6 +14,7 @@ const ThreadList = () => {
         return res.json();
       })
       .then((data) => {
+        if (!Array.isArray(data)) throw new Error("Invalid response format");
         setThreads(data);
         setLoading(false);
       })

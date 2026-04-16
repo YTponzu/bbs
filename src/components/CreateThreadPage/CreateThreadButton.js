@@ -1,12 +1,18 @@
 import { StyledButton } from './ComponentStyle';
 
+const MAX_TITLE_LENGTH = 100;
+const isValidId = (id) => /^[a-zA-Z0-9_-]+$/.test(id);
+
 const CreateThreadButton = ({ title }) => {
   const threadTitle = title.trim();
-  const threadTitleValidate = threadTitle.length < 1 ? false : true;
 
   const createThread = () => {
-    if (!threadTitleValidate) {
+    if (threadTitle.length < 1) {
       alert("スレッド名を入力してください");
+      return;
+    }
+    if (threadTitle.length > MAX_TITLE_LENGTH) {
+      alert(`スレッド名は${MAX_TITLE_LENGTH}文字以内で入力してください`);
       return;
     }
 
@@ -15,7 +21,7 @@ const CreateThreadButton = ({ title }) => {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title })
+        body: JSON.stringify({ title: threadTitle })
       }
     ).then((res) => {
       if (!res.ok) {
@@ -23,9 +29,13 @@ const CreateThreadButton = ({ title }) => {
       }
       return res.json();
     }).then((data) => {
-      window.location.href = `/thread/${data.id}`;
+      if (!data.id || !isValidId(String(data.id))) {
+        throw new Error("Invalid thread ID in response");
+      }
+      window.location.href = `/thread/${encodeURIComponent(data.id)}`;
     }).catch((error) => {
       console.error(error);
+      alert("スレッドの作成に失敗しました");
     });
   };
 
