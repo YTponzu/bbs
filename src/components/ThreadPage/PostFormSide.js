@@ -1,3 +1,4 @@
+import React from "react";
 import styled from "styled-components";
 
 const PostForm = styled.form`
@@ -31,31 +32,46 @@ const PostBtn = styled.button`
   }
 `;
 
+const isValidId = (id) => /^[a-zA-Z0-9_-]+$/.test(id);
+const MAX_POST_LENGTH = 1000;
+
 const PostFormSide = ({ id }) => {
+  const textareaRef = React.useRef(null);
+
   const postMessage = (e) => {
     e.preventDefault();
 
-    const message = e.target[0].value.trim();
+    if (!isValidId(id)) return;
+
+    const message = textareaRef.current.value.trim();
     if (message === "") {
       alert("メッセージを入力してください");
       return;
     }
+    if (message.length > MAX_POST_LENGTH) {
+      alert(`メッセージは${MAX_POST_LENGTH}文字以内で入力してください`);
+      return;
+    }
 
     fetch(
-      `https://railway.bulletinboard.techtrain.dev/threads/${id}/posts`,
+      `https://railway.bulletinboard.techtrain.dev/threads/${encodeURIComponent(id)}/posts`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ post: message })
       }
-    ).then(() => {
+    ).then((res) => {
+      if (!res.ok) throw new Error("Failed to post message");
       window.location.reload();
+    }).catch((error) => {
+      console.error(error);
+      alert("投稿に失敗しました");
     });
   };
 
   return (
     <PostForm onSubmit={postMessage} method="POST">
-      <PostMessage placeholder="投稿しよう！" />
+      <PostMessage ref={textareaRef} placeholder="投稿しよう！" maxLength={MAX_POST_LENGTH} />
       <PostBtn type="submit">投稿</PostBtn>
     </PostForm>
   );
